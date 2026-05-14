@@ -845,5 +845,16 @@ describe('Emoji', () => {
       setup();
       check(':D', ['not_a_default_tag']);
     });
+
+    it('ranks primary completion above secondary alias matches', () => {
+      Emoji.setupLocale([
+        { emoji: '😔', rank: 34, tags: ['pensive', 'thinking'] },
+        { emoji: '🤔', rank: 26, tags: ['thinking_face'] },
+      ]);
+      const top = Emoji.search('thinking')
+        .map(emoji => Emoji.getCompletionLabel(emoji))
+        .slice(0, 2);
+      assert.deepEqual(top, ['thinking_face', 'pensive']);
+    });
   });
 });

@@ -786,10 +786,15 @@ export namespace Emoji {
       const { item, matches } = result;
       const { parent } = item;
 
-      const match = matches?.[0]?.value ?? item.completion;
+      // Only consider matches on primary keys (not alts) for prefix scoring,
+      // so secondary aliases can't outrank an entry's primary name.
+      const primaryMatch = matches?.find(
+        m => m.key === 'completion' || m.key === 'emoticon'
+      );
+      const match = primaryMatch?.value ?? item.completion;
 
       let score: number;
-      if (match.startsWith(query)) {
+      if (primaryMatch != null && match.startsWith(query)) {
         // Exact prefix matches in [0,1] range
         score = 1 - query.length / match.length;
       } else {
